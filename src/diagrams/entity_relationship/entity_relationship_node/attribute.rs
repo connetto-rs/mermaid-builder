@@ -302,6 +302,15 @@ mod tests {
             .with_comment("tenant ~scope~")?;
         assert_eq!(attribute.to_string(), r#"uuid organization_id PK, FK, UK "tenant ~scope~""#);
         assert_eq!(
+            attribute.keys().collect::<alloc::vec::Vec<_>>(),
+            [
+                EntityRelationshipKey::PrimaryKey,
+                EntityRelationshipKey::ForeignKey,
+                EntityRelationshipKey::UniqueKey
+            ]
+        );
+        assert_eq!(attribute.comment(), Some("tenant ~scope~"));
+        assert_eq!(
             EntityRelationshipAttribute::new("int", "id")?
                 .with_key(EntityRelationshipKey::UniqueKey)
                 .to_string(),
