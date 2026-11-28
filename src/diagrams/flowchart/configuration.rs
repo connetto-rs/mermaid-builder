@@ -42,7 +42,7 @@ impl Display for FlowchartConfiguration {
         writeln!(f, "  flowchart:")?;
         writeln!(f, "    defaultRenderer: \"{}\"", self.renderer())?;
         if let Some(title) = &self.generic.title() {
-            writeln!(f, "title: {title}")?;
+            writeln!(f, "title: {}", crate::shared::YamlString(title))?;
         }
         writeln!(f, "---")?;
 
@@ -97,7 +97,7 @@ mod tests {
             .build()?;
 
         let output = format!("{config}");
-        assert!(output.contains("title: My Flowchart"));
+        assert!(output.contains("title: \"My Flowchart\""));
         assert!(output.contains("defaultRenderer: \"elk\""));
         assert!(output.contains("theme: forest"));
         assert!(output.contains("look: handDrawn"));

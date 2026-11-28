@@ -66,7 +66,7 @@ impl Display for GenericConfiguration {
         writeln!(f, "  theme: {}", self.theme)?;
         writeln!(f, "  look: {}", self.look)?;
         if let Some(title) = &self.title {
-            writeln!(f, "title: {title}")?;
+            writeln!(f, "title: {}", crate::shared::YamlString(title))?;
         }
         writeln!(f, "---")?;
 

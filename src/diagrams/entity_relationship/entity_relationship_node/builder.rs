@@ -141,7 +141,7 @@ mod tests {
         assert_eq!(node.attributes[1].name(), "age");
         assert_eq!(
             node.to_string(),
-            "v1[\"CUSTOMER\"] {\n    string name\n    int age UK \"in years\"\n}\nclass v1 myStyle\n"
+            "v1[\"CUSTOMER\"] {\n    string name\n    int age UK \"in years\"\n}\nclass v1 myStyle\nstyle v1 fill: #ff0000\n"
         );
 
         // Check styles

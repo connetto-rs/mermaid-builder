@@ -102,7 +102,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let expected = r#"---
 config:
   class:
-    hideEmptyMembersBox: "false"
+    hideEmptyMembersBox: false
 ---
 classDiagram
   direction LR
@@ -123,7 +123,7 @@ Output:
 ---
 config:
   class:
-    hideEmptyMembersBox: "false"
+    hideEmptyMembersBox: false
 ---
 classDiagram
   direction LR
