@@ -5,6 +5,8 @@
 use alloc::string::String;
 use core::fmt::Display;
 
+use crate::shared::EscapedLabel;
+
 /// Represents a navigation event triggered by a click on a node in a Mermaid
 /// diagram. This links to a URL, optionally with a tooltip and opening in a
 /// new tab.
@@ -52,10 +54,16 @@ impl Navigation {
 impl Display for Navigation {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         // The `click {node_name}` prefix is written by the node.
-        write!(f, "href \"{}\"", self.url)?;
+        write!(f, "href \"")?;
+        let mut rest = self.url.as_str();
+        while let Some(position) = rest.find('"') {
+            write!(f, "{}%22", &rest[..position])?;
+            rest = &rest[position + 1..];
+        }
+        write!(f, "{rest}\"")?;
 
         if let Some(tooltip) = &self.tooltip {
-            write!(f, " \"{tooltip}\"")?;
+            write!(f, " \"{}\"", EscapedLabel(tooltip))?;
         }
 
         if self.new_tab {
@@ -80,7 +88,11 @@ mod tests {
         let nav = Navigation::new("https://example.com").new_tab(true);
         assert_eq!(format!("{nav}"), "href \"https://example.com\" _blank");
 
-        let nav = Navigation::new("https://example.com").new_tab(true).tooltip("Open");
-        assert_eq!(format!("{nav}"), "href \"https://example.com\" \"Open\" _blank");
+        let nav =
+            Navigation::new("https://example.com/?q=\"a\"").new_tab(true).tooltip("say \"hi\"");
+        assert_eq!(
+            format!("{nav}"),
+            "href \"https://example.com/?q=%22a%22\" \"say #quot;hi#quot;\" _blank"
+        );
     }
 }

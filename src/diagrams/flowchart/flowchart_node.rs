@@ -11,8 +11,8 @@ pub use shape::FlowchartNodeShape;
 
 use crate::{
     shared::{
-        ClickEvent, GenericNode, NODE_LETTER, StyleClass, generic_configuration::Direction,
-        style_class::StyleProperty,
+        ClickEvent, EscapedLabel, GenericNode, NODE_LETTER, StyleClass,
+        generic_configuration::Direction, style_class::StyleProperty,
     },
     traits::Node,
 };
@@ -102,14 +102,15 @@ impl crate::traits::TabbedDisplay for FlowchartNode {
                 "{indent}{NODE_LETTER}{}@{{shape: {}, label: \"{}\"}}",
                 self.id(),
                 self.shape,
-                self.label()
+                EscapedLabel(self.label())
             )?;
 
             if let Some(click_event) = &self.click_event {
                 writeln!(f, "{indent}click {NODE_LETTER}{} {click_event}", self.id())?;
             }
         } else {
-            writeln!(f, "{indent}subgraph {NODE_LETTER}{} [\"`{}`\"]", self.id(), self.label())?;
+            let label = EscapedLabel(self.label());
+            writeln!(f, "{indent}subgraph {NODE_LETTER}{} [\"`{label}`\"]", self.id())?;
             if let Some(direction) = &self.direction {
                 writeln!(f, "{indent}    direction {direction}")?;
             }

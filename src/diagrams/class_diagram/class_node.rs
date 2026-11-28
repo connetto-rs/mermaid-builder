@@ -13,7 +13,9 @@ pub use class_attribute::ClassAttribute;
 pub use class_method::{Argument, ClassMethod};
 
 use crate::{
-    shared::{ClickEvent, GenericNode, LineStyle, NODE_LETTER, StyleClass, StyleProperty},
+    shared::{
+        ClickEvent, EscapedLabel, GenericNode, LineStyle, NODE_LETTER, StyleClass, StyleProperty,
+    },
     traits::Node,
 };
 
@@ -98,7 +100,8 @@ impl Display for ClassNode {
 impl crate::traits::TabbedDisplay for ClassNode {
     fn fmt_tabbed(&self, f: &mut fmt::Formatter<'_>, tab_count: usize) -> fmt::Result {
         let indent = " ".repeat(tab_count * 2);
-        writeln!(f, "{indent}class {NODE_LETTER}{}[\"{}\"] {{", self.id(), self.label())?;
+        let label = EscapedLabel(self.label());
+        writeln!(f, "{indent}class {NODE_LETTER}{}[\"{label}\"] {{", self.id())?;
         if let Some(annotation) = &self.annotation {
             writeln!(f, "{indent}    <<{annotation}>>")?;
         }

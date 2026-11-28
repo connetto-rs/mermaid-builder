@@ -284,3 +284,30 @@ erDiagram
     assert_eq!(ERDiagram::from(builder).to_string(), expected);
     Ok(())
 }
+
+#[test]
+fn labels_escape_quotes_and_hashes_as_entity_codes() -> Result<(), Error> {
+    let mut builder = FlowchartBuilder::default();
+    builder.node(FlowchartNodeBuilder::default().label("say \"hi\" #1")?)?;
+    assert!(Flowchart::from(builder).to_string().contains("label: \"say #quot;hi#quot; #35;1\""));
+    Ok(())
+}
+
+#[test]
+fn labels_escape_every_reserved_character() -> Result<(), Error> {
+    let mut builder = ClassDiagramBuilder::default();
+    let first = builder.node(ClassNodeBuilder::default().label("A")?)?;
+    let second = builder.node(ClassNodeBuilder::default().label("B")?)?;
+    builder.edge(
+        ClassEdgeBuilder::default()
+            .source(first)?
+            .destination(second)?
+            .label("C:\\data; 100% `done`")?,
+    )?;
+    assert!(
+        ClassDiagram::from(builder)
+            .to_string()
+            .contains(" : C#58;#92;data#59; 100#37; #96;done#96;\n")
+    );
+    Ok(())
+}
