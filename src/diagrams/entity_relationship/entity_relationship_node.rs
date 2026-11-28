@@ -21,22 +21,26 @@ use crate::{
 /// # Examples
 ///
 /// ```
-/// extern crate alloc;
-/// use alloc::boxed::Box;
-///
 /// use mermaid_builder::{
-///     diagrams::entity_relationship::ERNodeBuilder,
+///     NodeError,
+///     diagrams::entity_relationship::{
+///         ERNodeBuilder, EntityRelationshipAttribute, EntityRelationshipKey,
+///     },
 ///     traits::{Node, NodeBuilder},
 /// };
 ///
-/// fn main() -> Result<(), Box<dyn core::error::Error>> {
+/// fn main() -> Result<(), NodeError> {
 ///     let node = ERNodeBuilder::default()
 ///         .label("USER")?
 ///         .id(1)
-///         .attribute("string", "username")
+///         .attribute(
+///             EntityRelationshipAttribute::new("string", "username")?
+///                 .with_key(EntityRelationshipKey::UniqueKey),
+///         )
 ///         .build()?;
 ///
 ///     assert_eq!(node.label(), "USER");
+///     assert_eq!(node.to_string(), "v1[\"USER\"] {\n    string username UK\n}\n");
 ///     Ok(())
 /// }
 /// ```
