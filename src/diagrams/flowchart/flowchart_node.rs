@@ -108,10 +108,6 @@ impl crate::traits::TabbedDisplay for FlowchartNode {
             if let Some(click_event) = &self.click_event {
                 writeln!(f, "{indent}click {NODE_LETTER}{} {click_event}", self.id())?;
             }
-
-            for class in self.classes() {
-                writeln!(f, "{indent}class {NODE_LETTER}{} {}", self.id(), class.name())?;
-            }
         } else {
             writeln!(f, "{indent}subgraph {NODE_LETTER}{} [\"`{}`\"]", self.id(), self.label())?;
             if let Some(direction) = &self.direction {
@@ -123,17 +119,11 @@ impl crate::traits::TabbedDisplay for FlowchartNode {
             }
             writeln!(f, "{indent}end")?;
         }
-        if self.has_styles() {
-            write!(f, "{indent}style {NODE_LETTER}{} ", self.id())?;
-            for (style_number, style) in self.styles().enumerate() {
-                if style_number > 0 {
-                    write!(f, ", ")?;
-                }
-                write!(f, "{style} ")?;
-            }
-            writeln!(f)?;
+
+        for class in self.classes() {
+            writeln!(f, "{indent}class {NODE_LETTER}{} {}", self.id(), class.name())?;
         }
-        Ok(())
+        crate::shared::generic_node::fmt_node_style(self, f, &indent)
     }
 }
 

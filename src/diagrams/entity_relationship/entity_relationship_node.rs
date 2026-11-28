@@ -111,7 +111,6 @@ impl crate::traits::TabbedDisplay for ERNode {
         for class in self.classes() {
             writeln!(f, "{indent}class {NODE_LETTER}{} {}", self.id(), class.name())?;
         }
-
-        Ok(())
+        crate::shared::generic_node::fmt_node_style(self, f, &indent)
     }
 }

@@ -26,7 +26,7 @@ pub enum StyleProperty {
     FontWeight(FontWeight),
     /// Sets the font style for node text (e.g., `font-style: italic`)
     FontStyle(FontStyle),
-    /// Sets the dash pattern for the border (e.g., `stroke-dasharray: 5, 2`)
+    /// Sets the dash pattern for the border (e.g., `stroke-dasharray: 5 2`)
     StrokeDasharray(u8, u8),
     /// Sets the dash offset for the border (e.g., `stroke-dashoffset: 4`)
     StrokeDashoffset(u16),
@@ -70,7 +70,7 @@ impl Display for StyleProperty {
             StyleProperty::FontWeight(weight) => write!(f, "font-weight: {weight}"),
             StyleProperty::FontStyle(style) => write!(f, "font-style: {style}"),
             StyleProperty::StrokeDasharray(length, gap) => {
-                write!(f, "stroke-dasharray: {length}, {gap}")
+                write!(f, "stroke-dasharray: {length} {gap}")
             }
             StyleProperty::StrokeDashoffset(offset) => write!(f, "stroke-dashoffset: {offset}"),
             StyleProperty::Opacity(value) => write!(f, "opacity: {:.2}", f32::from(*value) / 100.0),
@@ -98,7 +98,7 @@ mod tests {
             format!("{}", StyleProperty::FontStyle(FontStyle::Italic)),
             "font-style: italic"
         );
-        assert_eq!(format!("{}", StyleProperty::StrokeDasharray(5, 2)), "stroke-dasharray: 5, 2");
+        assert_eq!(format!("{}", StyleProperty::StrokeDasharray(5, 2)), "stroke-dasharray: 5 2");
         assert_eq!(format!("{}", StyleProperty::StrokeDashoffset(4)), "stroke-dashoffset: 4");
         assert_eq!(format!("{}", StyleProperty::Opacity(50)), "opacity: 0.50");
         assert_eq!(format!("{}", StyleProperty::BorderRadius(Unit::Pixel(5))), "rx: 5px, ry: 5px");

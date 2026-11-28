@@ -116,9 +116,8 @@ impl crate::traits::TabbedDisplay for ClassNode {
         }
 
         for class in self.classes() {
-            writeln!(f, "{indent}cssClass {NODE_LETTER}{} {}", self.id(), class.name())?;
+            writeln!(f, "{indent}cssClass \"{NODE_LETTER}{}\" {}", self.id(), class.name())?;
         }
-
-        Ok(())
+        crate::shared::generic_node::fmt_node_style(self, f, &indent)
     }
 }

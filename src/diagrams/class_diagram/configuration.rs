@@ -28,11 +28,11 @@ impl Display for ClassDiagramConfiguration {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         writeln!(f, "---")?;
         if let Some(title) = &self.title() {
-            writeln!(f, "title: {title}")?;
+            writeln!(f, "title: {}", crate::shared::YamlString(title))?;
         }
         writeln!(f, "config:")?;
         writeln!(f, "  class:")?;
-        writeln!(f, "    hideEmptyMembersBox: \"{}\"", self.hide_empty_members_box)?;
+        writeln!(f, "    hideEmptyMembersBox: {}", self.hide_empty_members_box)?;
         writeln!(f, "---")?;
 
         Ok(())

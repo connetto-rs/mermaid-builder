@@ -3,6 +3,8 @@
 pub mod generic_configuration;
 pub use generic_configuration::{Direction, Renderer};
 pub(crate) mod generic_diagram;
+pub(crate) mod yaml_string;
+pub(crate) use yaml_string::YamlString;
 pub mod style_class;
 pub use style_class::{
     Color, FontWeight, StyleClass, StyleClassBuilder, StyleClassError, StyleProperty, Unit,

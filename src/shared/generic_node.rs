@@ -7,12 +7,30 @@ use alloc::{
     string::{String, ToString},
     vec::Vec,
 };
+use core::fmt;
 
 use crate::{
     errors::NodeError,
-    shared::{StyleClass, StyleClassError, StyleProperty},
+    shared::{NODE_LETTER, StyleClass, StyleClassError, StyleProperty},
     traits::{Node, NodeBuilder},
 };
+
+/// Writes the `style` line of a node that has style properties.
+pub(crate) fn fmt_node_style<N: Node>(
+    node: &N,
+    f: &mut fmt::Formatter<'_>,
+    indent: &str,
+) -> fmt::Result {
+    let mut styles = node.styles();
+    let Some(first) = styles.next() else {
+        return Ok(());
+    };
+    write!(f, "{indent}style {NODE_LETTER}{} {first}", node.id())?;
+    for style in styles {
+        write!(f, ",{style}")?;
+    }
+    writeln!(f)
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]

@@ -15,7 +15,8 @@ pub type EREdgeBuilder = GenericEdgeBuilder<ERNode>;
 pub type EREdge = GenericEdge<ERNode>;
 
 impl EREdgeBuilder {
-    /// Creates a new entity-relationship edge builder.
+    /// Creates a new entity-relationship edge builder with a zero-or-one
+    /// relationship.
     ///
     /// # Arguments
     ///
@@ -86,7 +87,7 @@ impl EREdgeBuilder {
             .line_style(LineStyle::Solid)
     }
 
-    /// Creates a new entity-relationship edge builder with a zero-or-one
+    /// Creates a new entity-relationship edge builder with a zero-or-more
     /// relationship.
     ///
     /// # Arguments
