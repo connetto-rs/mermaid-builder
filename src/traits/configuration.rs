@@ -15,15 +15,16 @@ pub trait Configuration: Default + Display {
     /// Returns the title of the diagram, if any.
     fn title(&self) -> Option<&str>;
 
-    /// Returns the renderer to use for the diagram.
+    /// Returns the renderer to use for the diagram, Mermaid's default when
+    /// unset.
     fn renderer(&self) -> Renderer;
 
     /// Returns the direction of the flowchart.
     fn direction(&self) -> Direction;
 
-    /// Returns the theme to use for the diagram.
+    /// Returns the theme to use for the diagram, Mermaid's default when unset.
     fn theme(&self) -> Theme;
 
-    /// Returns the look to use for the diagram.
+    /// Returns the look to use for the diagram, Mermaid's default when unset.
     fn look(&self) -> Look;
 }

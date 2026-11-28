@@ -24,14 +24,14 @@ use crate::{
 pub struct GenericConfiguration {
     /// The title of the diagram.
     title: Option<String>,
-    /// The renderer to use for the diagram.
-    renderer: Renderer,
+    /// The renderer to use for the diagram, if the caller set one.
+    renderer: Option<Renderer>,
     /// The direction of the flowchart.
     direction: Direction,
-    /// The theme to use for the diagram.
-    theme: Theme,
-    /// The look to use for the diagram.
-    look: Look,
+    /// The theme to use for the diagram, if the caller set one.
+    theme: Option<Theme>,
+    /// The look to use for the diagram, if the caller set one.
+    look: Option<Look>,
 }
 
 impl Configuration for GenericConfiguration {
@@ -42,7 +42,7 @@ impl Configuration for GenericConfiguration {
     }
 
     fn renderer(&self) -> Renderer {
-        self.renderer
+        self.renderer.unwrap_or_default()
     }
 
     fn direction(&self) -> Direction {
@@ -50,21 +50,33 @@ impl Configuration for GenericConfiguration {
     }
 
     fn theme(&self) -> Theme {
-        self.theme
+        self.theme.unwrap_or_default()
     }
 
     fn look(&self) -> Look {
-        self.look
+        self.look.unwrap_or_default()
     }
 }
 
 impl Display for GenericConfiguration {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        let has_config = self.renderer.is_some() || self.theme.is_some() || self.look.is_some();
+        if !has_config && self.title.is_none() {
+            return Ok(());
+        }
         writeln!(f, "---")?;
-        writeln!(f, "config:")?;
-        writeln!(f, "  layout: {}", self.renderer)?;
-        writeln!(f, "  theme: {}", self.theme)?;
-        writeln!(f, "  look: {}", self.look)?;
+        if has_config {
+            writeln!(f, "config:")?;
+        }
+        if let Some(renderer) = self.renderer {
+            writeln!(f, "  layout: {renderer}")?;
+        }
+        if let Some(theme) = self.theme {
+            writeln!(f, "  theme: {theme}")?;
+        }
+        if let Some(look) = self.look {
+            writeln!(f, "  look: {look}")?;
+        }
         if let Some(title) = &self.title {
             writeln!(f, "title: {}", crate::shared::YamlString(title))?;
         }
@@ -80,14 +92,14 @@ impl Display for GenericConfiguration {
 pub struct GenericConfigurationBuilder {
     /// The title of the diagram.
     title: Option<String>,
-    /// The renderer to use for the diagram.
-    renderer: Renderer,
+    /// The renderer to use for the diagram, if the caller set one.
+    renderer: Option<Renderer>,
     /// The direction of the flowchart.
     direction: Direction,
-    /// The theme to use for the diagram.
-    theme: Theme,
-    /// The look to use for the diagram.
-    look: Look,
+    /// The theme to use for the diagram, if the caller set one.
+    theme: Option<Theme>,
+    /// The look to use for the diagram, if the caller set one.
+    look: Option<Look>,
 }
 
 impl TryFrom<GenericConfigurationBuilder> for GenericConfiguration {
@@ -122,7 +134,7 @@ impl ConfigurationBuilder for GenericConfigurationBuilder {
     }
 
     fn renderer(mut self, renderer: Renderer) -> Self {
-        self.renderer = renderer;
+        self.renderer = Some(renderer);
         self
     }
 
@@ -136,14 +148,14 @@ impl GenericConfigurationBuilder {
     /// Sets the theme to use for the diagram.
     #[must_use]
     pub fn theme(mut self, theme: Theme) -> Self {
-        self.theme = theme;
+        self.theme = Some(theme);
         self
     }
 
     /// Sets the look to use for the diagram.
     #[must_use]
     pub fn look(mut self, look: Look) -> Self {
-        self.look = look;
+        self.look = Some(look);
         self
     }
 }
@@ -155,12 +167,19 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_generic_configuration_display() {
+    fn test_generic_configuration_display_writes_nothing_when_unset() {
         let config = GenericConfiguration::default();
-        assert_eq!(
-            format!("{config}"),
-            "---\nconfig:\n  layout: dagre\n  theme: default\n  look: classic\n---\n"
-        );
+        assert_eq!(format!("{config}"), "");
+    }
+
+    #[test]
+    fn test_generic_configuration_display_writes_only_set_keys() -> Result<(), ConfigError> {
+        let config = GenericConfigurationBuilder::default().theme(Theme::Default).build()?;
+        assert_eq!(format!("{config}"), "---\nconfig:\n  theme: default\n---\n");
+
+        let config = GenericConfigurationBuilder::default().title("Plan")?.build()?;
+        assert_eq!(format!("{config}"), "---\ntitle: \"Plan\"\n---\n");
+        Ok(())
     }
 
     #[test]
