@@ -4,6 +4,10 @@ on:
   push:
     branches: [ main ]
   pull_request:
+  workflow_call:
+    secrets:
+      CODECOV_TOKEN:
+        required: false
 
 env:
   CARGO_TERM_COLOR: always
