@@ -183,6 +183,21 @@ mod tests {
     }
 
     #[test]
+    fn test_generic_configuration_display_writes_every_set_key() -> Result<(), ConfigError> {
+        let config = GenericConfigurationBuilder::default()
+            .title("Plan")?
+            .renderer(Renderer::EclipseLayoutKernel)
+            .theme(Theme::Dark)
+            .look(Look::HandDrawn)
+            .build()?;
+        assert_eq!(
+            format!("{config}"),
+            "---\nconfig:\n  layout: elk\n  theme: dark\n  look: handDrawn\ntitle: \"Plan\"\n---\n"
+        );
+        Ok(())
+    }
+
+    #[test]
     fn test_generic_configuration_builder() -> Result<(), ConfigError> {
         let config = GenericConfigurationBuilder::default()
             .title("My Diagram")?
