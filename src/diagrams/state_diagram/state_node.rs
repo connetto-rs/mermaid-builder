@@ -10,11 +10,14 @@ use core::fmt::{self, Display};
 
 pub use builder::StateNodeBuilder;
 
-use super::{StateDiagram, StateKind, escape::Escaped};
+use super::{StateDiagram, StateKind};
 use crate::{
     errors::NodeError,
-    shared::{GenericNode, StyleClass, StyleProperty, generic_node::GenericNodeBuilder},
-    traits::{Configuration, Diagram, Node, NodeBuilder, TabbedDisplay},
+    shared::{
+        EscapedLabel, GenericNode, LineStyle, StyleClass, StyleProperty,
+        generic_node::{GenericNodeBuilder, fmt_node_style},
+    },
+    traits::{Diagram, Node, NodeBuilder, TabbedDisplay},
 };
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -41,6 +44,9 @@ impl Node for StateNode {
     }
     fn is_compatible_arrow_shape(shape: crate::shared::ArrowShape) -> bool {
         matches!(shape, crate::shared::ArrowShape::Normal)
+    }
+    fn is_compatible_line_style(style: LineStyle) -> bool {
+        style == LineStyle::Solid
     }
 }
 
@@ -87,7 +93,7 @@ impl StateNode {
             StateKind::Choice => writeln!(f, "{indent}state {id} <<choice>>")?,
             StateKind::Fork => writeln!(f, "{indent}state {id} <<fork>>")?,
             StateKind::Join => writeln!(f, "{indent}state {id} <<join>>")?,
-            _ => writeln!(f, "{indent}state \"{}\" as {id}", Escaped(self.label()))?,
+            _ => writeln!(f, "{indent}state \"{}\" as {id}", EscapedLabel(self.label()))?,
         }
         if let Some(inner) = &self.inner_diagram {
             writeln!(f, "{indent}state {id} {{")?;
@@ -111,16 +117,6 @@ impl StateNode {
         for class in self.classes() {
             writeln!(f, "{indent}class {id} {scope}class_{}", class.name())?;
         }
-        if self.has_styles() {
-            write!(f, "{indent}style {id} ")?;
-            for (index, style) in self.styles().enumerate() {
-                if index > 0 {
-                    write!(f, ",")?;
-                }
-                write!(f, "{style}")?;
-            }
-            writeln!(f)?;
-        }
-        Ok(())
+        fmt_node_style(self.styles(), &id, f, &indent)
     }
 }

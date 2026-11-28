@@ -1,8 +1,7 @@
 //! Builder for state diagrams.
 
 use super::{
-    ArrowShape, Edge, EdgeError, GenericEdgeBuilder, LineStyle, Rc, StateEdge, StateKind,
-    StateNode, ToString,
+    ArrowShape, Edge, EdgeError, GenericEdgeBuilder, Rc, StateEdge, StateKind, StateNode, ToString,
 };
 
 #[derive(Debug, Default, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -18,9 +17,6 @@ impl crate::traits::EdgeBuilder for StateEdgeBuilder {
     type Error = EdgeError;
     fn build(self) -> Result<Self::Edge, Self::Error> {
         let edge = self.generic.build()?;
-        if edge.line_style() != LineStyle::Solid {
-            return Err(EdgeError::UnsupportedStateLineStyle);
-        }
         if edge.source().kind() == StateKind::End || edge.destination().kind() == StateKind::Start {
             return Err(EdgeError::InvalidStateTransition);
         }

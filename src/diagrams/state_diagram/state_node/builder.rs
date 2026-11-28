@@ -1,10 +1,9 @@
 //! Builder for state diagrams.
 
 use super::{
-    Configuration, Diagram, GenericNodeBuilder, Node, NodeBuilder, NodeError, Rc, StateDiagram,
-    StateKind, StateNode, String, StyleClass, StyleProperty, ToString,
+    Diagram, GenericNodeBuilder, Node, NodeBuilder, NodeError, Rc, StateDiagram, StateKind,
+    StateNode, String, StyleClass, StyleProperty, ToString,
 };
-use crate::shared::generic_configuration::{Look, Renderer, Theme};
 
 #[derive(Debug, Default, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -67,12 +66,7 @@ impl StateNodeBuilder {
     ///
     /// Returns an error if the nested diagram contains root-only configuration.
     pub fn inner_diagram(mut self, diagram: StateDiagram) -> Result<Self, NodeError> {
-        let config = diagram.configuration();
-        if config.title().is_some()
-            || config.renderer() != Renderer::default()
-            || config.theme() != Theme::default()
-            || config.look() != Look::default()
-        {
+        if diagram.configuration().has_front_matter() {
             return Err(NodeError::NestedStateConfiguration);
         }
         self.inner_diagram = Some(diagram);

@@ -1,7 +1,7 @@
 //! Builder for state diagrams.
 
 use super::{
-    DiagramBuilder, GenericDiagram, GenericDiagramBuilder, NodeBuilder, Rc, StateDiagram,
+    DiagramBuilder, GenericDiagram, GenericDiagramBuilder, Rc, StateDiagram,
     StateDiagramConfiguration, StateDiagramConfigurationBuilder, StateEdge, StateEdgeBuilder,
     StateNode, StateNodeBuilder, StyleClass,
 };
@@ -30,18 +30,7 @@ impl DiagramBuilder for StateDiagramBuilder {
     fn edge(&mut self, e: Self::EdgeBuilder) -> Result<Rc<Self::Edge>, Self::Error> {
         self.generic.edge(e)
     }
-    fn node(&mut self, mut n: Self::NodeBuilder) -> Result<Rc<Self::Node>, Self::Error> {
-        if let Some(id) = n.get_id() {
-            if self.get_node_by_id(id).is_some() {
-                return Err(crate::NodeError::DuplicateNode(alloc::format!("{id}")).into());
-            }
-        } else {
-            let mut id = 0;
-            while self.get_node_by_id(id).is_some() {
-                id += 1;
-            }
-            n = n.id(id);
-        }
+    fn node(&mut self, n: Self::NodeBuilder) -> Result<Rc<Self::Node>, Self::Error> {
         self.generic.node(n)
     }
     fn nodes(&self) -> impl Iterator<Item = &Rc<Self::Node>> {

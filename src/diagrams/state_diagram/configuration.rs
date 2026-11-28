@@ -6,11 +6,10 @@ use core::fmt::{self, Display};
 
 pub use builder::StateDiagramConfigurationBuilder;
 
-pub use crate::shared::generic_configuration::{Look, Theme};
 use crate::{
     errors::ConfigError,
     shared::generic_configuration::{
-        Direction, GenericConfiguration, GenericConfigurationBuilder, Renderer,
+        Direction, GenericConfiguration, GenericConfigurationBuilder, Look, Renderer, Theme,
     },
     traits::{Configuration, ConfigurationBuilder},
 };
@@ -40,15 +39,16 @@ impl Configuration for StateDiagramConfiguration {
     }
 }
 
+impl StateDiagramConfiguration {
+    /// Returns whether the configuration sets any key that only a root diagram
+    /// writes.
+    pub(crate) fn has_front_matter(&self) -> bool {
+        self.generic.has_front_matter()
+    }
+}
+
 impl Display for StateDiagramConfiguration {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        if self.title().is_none()
-            && self.renderer() == Renderer::default()
-            && self.theme() == Theme::default()
-            && self.look() == Look::default()
-        {
-            return Ok(());
-        }
         Display::fmt(&self.generic, f)
     }
 }
@@ -80,10 +80,7 @@ mod tests {
             .theme(Theme::Forest)
             .look(Look::HandDrawn)
             .build()?;
-        assert_eq!(
-            config.to_string(),
-            "---\nconfig:\n  layout: dagre\n  theme: forest\n  look: handDrawn\n---\n"
-        );
+        assert_eq!(config.to_string(), "---\nconfig:\n  theme: forest\n  look: handDrawn\n---\n");
         Ok(())
     }
 }

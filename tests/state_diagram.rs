@@ -17,7 +17,7 @@ fn leaf_states_and_escaped_transitions() -> Result {
         concat!(
             "stateDiagram-v2\n    direction LR\n",
             "    state \"Same label\" as S0\n    state \"Same label\" as S1\n",
-            "    S0 --> S1 : Foo#colon;#colon;Bar#59; #35;x #quot;#60;#38;#62;#37;#37;\n"
+            "    S0 --> S1 : Foo#58;#58;Bar#59;<br>#35;x #quot;#60;#38;#62;#37;#37;\n"
         )
     );
     Ok(())
@@ -137,19 +137,28 @@ fn configuration_and_nested_validation() -> Result {
     let diagram = StateDiagram::from(StateDiagramBuilder::default().configuration(config)?);
     assert_eq!(
         diagram.to_string(),
-        "---\nconfig:\n  layout: elk\n  theme: default\n  look: classic\ntitle: Machine\n---\nstateDiagram-v2\n    direction LR\n"
+        "---\nconfig:\n  layout: elk\ntitle: \"Machine\"\n---\nstateDiagram-v2\n    direction LR\n"
     );
+    let configuration = diagram.configuration();
+    assert_eq!(configuration.title(), Some("Machine"));
+    assert_eq!(configuration.renderer(), Renderer::EclipseLayoutKernel);
+    assert_eq!(configuration.theme(), Theme::Default);
+    assert_eq!(configuration.look(), Look::Classic);
     assert!(matches!(
         StateNodeBuilder::default().inner_diagram(diagram),
         Err(NodeError::NestedStateConfiguration)
     ));
-    let diagram = StateDiagram::from(StateDiagramBuilder::default().configuration(
+    for config in [
         StateDiagramConfigurationBuilder::default().renderer(Renderer::EclipseLayoutKernel),
-    )?);
-    assert!(matches!(
-        StateNodeBuilder::default().inner_diagram(diagram),
-        Err(NodeError::NestedStateConfiguration)
-    ));
+        StateDiagramConfigurationBuilder::default().theme(Theme::Default),
+        StateDiagramConfigurationBuilder::default().look(Look::Classic),
+    ] {
+        let diagram = StateDiagram::from(StateDiagramBuilder::default().configuration(config)?);
+        assert!(matches!(
+            StateNodeBuilder::default().inner_diagram(diagram),
+            Err(NodeError::NestedStateConfiguration)
+        ));
+    }
     Ok(())
 }
 
@@ -172,7 +181,7 @@ fn unsupported_edges_and_missing_fields() -> Result {
                 .destination(node.clone())?
                 .line_style(style)
                 .build(),
-            Err(EdgeError::UnsupportedStateLineStyle)
+            Err(EdgeError::IncompatibleLineStyle(rejected)) if rejected == style
         ));
     }
     for shape in [
@@ -211,7 +220,7 @@ fn ids_and_builder_accessors() -> Result {
     let mut builder = StateDiagramBuilder::default();
     let a = builder.node(StateNodeBuilder::default().label("A")?.id(1))?;
     let b = builder.node(StateNodeBuilder::default().label("B")?)?;
-    assert_eq!(b.id(), 0);
+    assert_eq!(b.id(), 2);
     assert!(builder.node(StateNodeBuilder::default().label("Duplicate")?.id(1)).is_err());
     assert_eq!(builder.number_of_nodes(), 2);
     assert_eq!(builder.nodes().count(), 2);
@@ -237,7 +246,7 @@ fn standalone_nodes_and_style_validation() -> Result {
     assert!(builder.clone().style_property(StyleProperty::StrokeWidth(Unit::Pixel(3))).is_err());
     assert_eq!(
         builder.build()?.to_string(),
-        "state \"Quoted #quot;label#quot;#59; next\" as S9\nstyle S9 stroke-width: 2px,fill: #000000\n"
+        "state \"Quoted #quot;label#quot;#59;\nnext\" as S9\nstyle S9 stroke-width: 2px,fill: #000000\n"
     );
     assert!(matches!(
         StateNodeBuilder::default()

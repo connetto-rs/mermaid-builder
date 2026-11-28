@@ -1,7 +1,6 @@
 //! Types for Mermaid `stateDiagram-v2` diagrams.
 mod builder;
 mod configuration;
-mod escape;
 mod kind;
 mod state_edge;
 mod state_node;
@@ -9,7 +8,7 @@ use alloc::rc::Rc;
 use core::fmt::{self, Display};
 
 pub use builder::StateDiagramBuilder;
-pub use configuration::{Look, StateDiagramConfiguration, StateDiagramConfigurationBuilder, Theme};
+pub use configuration::{StateDiagramConfiguration, StateDiagramConfigurationBuilder};
 pub use kind::StateKind;
 pub use state_edge::{StateEdge, StateEdgeBuilder};
 pub use state_node::{StateNode, StateNodeBuilder};
@@ -19,7 +18,7 @@ use crate::{
         StyleClass,
         generic_diagram::{GenericDiagram, GenericDiagramBuilder},
     },
-    traits::{Configuration, Diagram, DiagramBuilder, NodeBuilder, TabbedDisplay},
+    traits::{Configuration, Diagram, DiagramBuilder, TabbedDisplay},
 };
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -95,16 +94,8 @@ impl StateDiagram {
 
     fn fmt_styles(&self, f: &mut fmt::Formatter<'_>, depth: usize, scope: &str) -> fmt::Result {
         // Mermaid only applies styling statements at the root scope.
-        let indent = "    ".repeat(depth);
         for class in self.style_classes() {
-            write!(f, "{indent}classDef {scope}class_{} ", class.name())?;
-            for (index, property) in class.properties().iter().enumerate() {
-                if index > 0 {
-                    write!(f, ",")?;
-                }
-                write!(f, "{property}")?;
-            }
-            writeln!(f)?;
+            class.fmt_definition(f, depth * 4, format_args!("{scope}class_{}", class.name()))?;
         }
         for node in self.nodes() {
             node.fmt_styles(f, depth, scope)?;

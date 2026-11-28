@@ -201,33 +201,50 @@ erDiagram
   v0 }|--|{ v1 : ""
 ```
 
-## State diagrams
+### State Diagram
 
-State labels are escaped descriptions. Generated identifiers are unique across
-composite scopes, even when nested builders reuse numeric IDs or labels.
+State diagrams describe the states of a system and the transitions between them. A state can hold a nested state diagram, and [`StateKind`](https://docs.rs/mermaid-builder/latest/mermaid_builder/diagrams/state_diagram/enum.StateKind.html) marks start, end, choice, fork and join states.
+
+For more details on the Rust implementation, check the documentation for [`StateDiagramBuilder`](https://docs.rs/mermaid-builder/latest/mermaid_builder/diagrams/state_diagram/struct.StateDiagramBuilder.html), [`StateNodeBuilder`](https://docs.rs/mermaid-builder/latest/mermaid_builder/diagrams/state_diagram/struct.StateNodeBuilder.html), [`StateEdgeBuilder`](https://docs.rs/mermaid-builder/latest/mermaid_builder/diagrams/state_diagram/struct.StateEdgeBuilder.html), and [`StateDiagram`](https://docs.rs/mermaid-builder/latest/mermaid_builder/diagrams/state_diagram/struct.StateDiagram.html).
+
+For more information about the Mermaid syntax, please refer to the [Mermaid State Diagram documentation](https://mermaid.js.org/syntax/stateDiagram.html).
 
 ```rust
 use mermaid_builder::prelude::*;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut builder = StateDiagramBuilder::default();
+
     let start = builder.node(StateNodeBuilder::default().kind(StateKind::Start))?;
     let ready = builder.node(StateNodeBuilder::default().label("Ready to run")?)?;
     let end = builder.node(StateNodeBuilder::default().kind(StateKind::End))?;
+
     builder.edge(StateEdgeBuilder::default().source(start)?.destination(ready.clone())?)?;
     builder.edge(StateEdgeBuilder::default().source(ready)?.destination(end)?.label("Done")?)?;
-    println!("{}", StateDiagram::from(builder));
+
+    let state_diagram = StateDiagram::from(builder);
+    println!("{}", state_diagram);
+
+    let expected = r#"stateDiagram-v2
+    direction LR
+    state "Ready to run" as S1
+    [*] --> S1
+    S1 --> [*] : Done
+"#;
+    assert_eq!(state_diagram.to_string(), expected);
     Ok(())
 }
 ```
 
-Use `StateNodeBuilder::inner_diagram` for composite states. Nested diagrams retain
-their direction; setting a title, renderer, theme, or look on a nested diagram
-returns an error. Transitions support only solid lines with a normal right arrow:
-unsupported arrow setters return errors, and `build()` rejects other line styles.
-Start states cannot be destinations, end states cannot be sources, and these
-pseudostates cannot carry styles or composite diagrams.
+Output:
 
+```mermaid
+stateDiagram-v2
+    direction LR
+    state "Ready to run" as S1
+    [*] --> S1
+    S1 --> [*] : Done
+```
 
 ## Contributing
 

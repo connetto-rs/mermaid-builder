@@ -6,11 +6,11 @@ use core::fmt::{self, Display};
 
 pub use builder::StateEdgeBuilder;
 
-use super::{StateKind, StateNode, escape::Escaped};
+use super::{StateKind, StateNode};
 use crate::{
     errors::EdgeError,
     shared::{
-        ArrowShape, LineStyle, StyleClass,
+        ArrowShape, EscapedLabel, StyleClass,
         generic_edge::{GenericEdge, GenericEdgeBuilder},
     },
     traits::{Edge, TabbedDisplay},
@@ -72,8 +72,15 @@ impl StateEdge {
         write!(f, " --> ")?;
         self.destination().fmt_id(f, scope)?;
         if let Some(label) = self.label() {
-            // Mermaid transition labels require entity encoding.
-            write!(f, " : {}", Escaped(label))?;
+            // A transition label runs to the end of its line, so its line
+            // breaks are written as `<br>`.
+            write!(f, " : ")?;
+            for (line_number, line) in label.lines().enumerate() {
+                if line_number > 0 {
+                    f.write_str("<br>")?;
+                }
+                write!(f, "{}", EscapedLabel(line))?;
+            }
         }
         writeln!(f)
     }

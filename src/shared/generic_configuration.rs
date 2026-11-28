@@ -58,14 +58,26 @@ impl Configuration for GenericConfiguration {
     }
 }
 
+impl GenericConfiguration {
+    /// Returns whether the configuration writes a front matter block, which
+    /// happens once any of its keys is set.
+    pub(crate) fn has_front_matter(&self) -> bool {
+        self.title.is_some() || self.has_config()
+    }
+
+    /// Returns whether any key of the front matter `config` map is set.
+    fn has_config(&self) -> bool {
+        self.renderer.is_some() || self.theme.is_some() || self.look.is_some()
+    }
+}
+
 impl Display for GenericConfiguration {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        let has_config = self.renderer.is_some() || self.theme.is_some() || self.look.is_some();
-        if !has_config && self.title.is_none() {
+        if !self.has_front_matter() {
             return Ok(());
         }
         writeln!(f, "---")?;
-        if has_config {
+        if self.has_config() {
             writeln!(f, "config:")?;
         }
         if let Some(renderer) = self.renderer {
