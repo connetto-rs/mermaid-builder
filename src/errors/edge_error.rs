@@ -5,7 +5,7 @@ use alloc::string::String;
 
 use thiserror::Error;
 
-use crate::shared::ArrowShape;
+use crate::shared::{ArrowShape, LineStyle};
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Error)]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
@@ -20,6 +20,9 @@ pub enum EdgeError {
     /// The provided right arrow shape is not compatible with the diagram.
     #[error("Incompatible right arrow shape: `{}`", .0.right())]
     IncompatibleRightArrowShape(ArrowShape),
+    /// The provided line style is not compatible with the diagram.
+    #[error("Incompatible line style: `{0:?}`")]
+    IncompatibleLineStyle(LineStyle),
     /// The provided source node does not exist in the diagram.
     #[error("Source node not found: `{0}`")]
     SourceNodeNotFound(String),

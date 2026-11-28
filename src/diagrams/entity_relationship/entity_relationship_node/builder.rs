@@ -43,9 +43,8 @@ pub struct ERNodeBuilder {
 impl ERNodeBuilder {
     /// Adds an attribute to the entity-relationship node.
     #[must_use]
-    pub fn attribute<S: ToString + ?Sized>(mut self, attribute_type: &S, name: &S) -> Self {
-        self.class_attributes
-            .push(EntityRelationshipAttribute::new(attribute_type.to_string(), name.to_string()));
+    pub fn attribute(mut self, attribute: EntityRelationshipAttribute) -> Self {
+        self.class_attributes.push(attribute);
         self
     }
 }
@@ -106,6 +105,7 @@ impl NodeBuilder for ERNodeBuilder {
 mod tests {
     use super::*;
     use crate::{
+        diagrams::entity_relationship::EntityRelationshipKey,
         shared::{StyleClassBuilder, StyleProperty, style_class::Color},
         traits::node::Node,
     };
@@ -122,8 +122,12 @@ mod tests {
         let node = ERNodeBuilder::default()
             .id(1)
             .label("CUSTOMER")?
-            .attribute("string", "name")
-            .attribute("int", "age")
+            .attribute(EntityRelationshipAttribute::new("string", "name")?)
+            .attribute(
+                EntityRelationshipAttribute::new("int", "age")?
+                    .with_key(EntityRelationshipKey::UniqueKey)
+                    .with_comment("in years")?,
+            )
             .style_class(style)?
             .style_property(StyleProperty::Fill(Color::from((255, 0, 0))))?
             .build()?;
@@ -135,6 +139,10 @@ mod tests {
         assert_eq!(node.attributes[0].name(), "name");
         assert_eq!(node.attributes[1].attribute_type(), "int");
         assert_eq!(node.attributes[1].name(), "age");
+        assert_eq!(
+            node.to_string(),
+            "v1[\"CUSTOMER\"] {\n    string name\n    int age UK \"in years\"\n}\nclass v1 myStyle\nstyle v1 fill: #ff0000\n"
+        );
 
         // Check styles
         let styles: Vec<_> = node.node.styles().collect();

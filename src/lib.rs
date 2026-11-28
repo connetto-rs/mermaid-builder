@@ -14,8 +14,10 @@ pub mod prelude {
     pub use crate::{
         diagrams::{class_diagram::*, entity_relationship::*, flowchart::*, state_diagram::*},
         shared::{
-            ArrowShape, Color, Direction, FontWeight, LineStyle, Renderer, StyleClass,
+            ArrowShape, ClickEvent, Color, Direction, FontWeight, LineStyle, Renderer, StyleClass,
             StyleClassBuilder, StyleProperty, Unit,
+            click_event::Navigation,
+            generic_configuration::{Look, Theme},
         },
         traits::*,
     };

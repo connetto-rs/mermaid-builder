@@ -95,10 +95,13 @@ impl<Node> Default for GenericEdgeBuilder<Node> {
     }
 }
 
-impl<N> TryFrom<GenericEdgeBuilder<N>> for GenericEdge<N> {
+impl<N: Node> TryFrom<GenericEdgeBuilder<N>> for GenericEdge<N> {
     type Error = EdgeError;
 
     fn try_from(builder: GenericEdgeBuilder<N>) -> Result<Self, Self::Error> {
+        if !N::is_compatible_line_style(builder.line_style) {
+            return Err(EdgeError::IncompatibleLineStyle(builder.line_style));
+        }
         Ok(GenericEdge {
             label: builder.label,
             source: builder.source.ok_or(EdgeError::MissingSource)?,

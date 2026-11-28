@@ -7,7 +7,8 @@ use core::fmt::{self, Display};
 use crate::{
     diagrams::flowchart::{curve_styles::CurveStyle, flowchart_node::FlowchartNode},
     shared::{
-        ArrowShape, EDGE_LETTER, GenericEdge, LineStyle, NODE_LETTER, StyleClass, StyleProperty,
+        ArrowShape, EDGE_LETTER, EscapedLabel, GenericEdge, LineStyle, NODE_LETTER, StyleClass,
+        StyleProperty,
     },
     traits::{Edge, node::Node},
 };
@@ -116,7 +117,8 @@ impl crate::traits::TabbedDisplay for FlowchartEdge {
             f,
             "{indent}{NODE_LETTER}{} {edge_prefix}{left_arrow}{segment}{right_arrow}{} {NODE_LETTER}{}",
             self.source().id(),
-            self.label().map_or_else(String::new, |label| format!("|\"`{label}`\"|")),
+            self.label()
+                .map_or_else(String::new, |label| format!("|\"`{}`\"|", EscapedLabel(label))),
             self.destination().id(),
             left_arrow = self.left_arrow_shape().as_ref().map_or_else(|| "", |shape| shape.left()),
             right_arrow =
@@ -132,7 +134,7 @@ impl crate::traits::TabbedDisplay for FlowchartEdge {
         }
 
         if !self.style_properties.is_empty() {
-            write!(f, "{indent}linkStyle {EDGE_LETTER}{} ", self.id)?;
+            write!(f, "{indent}linkStyle {} ", self.id)?;
             for (style_number, style) in self.style_properties.iter().enumerate() {
                 if style_number > 0 {
                     write!(f, ", ")?;
@@ -185,7 +187,7 @@ mod tests {
         assert!(output.contains("v0 e1@o-..-x|\"`Edge Label`\"| v1"));
         assert!(output.contains("e1@{curve: stepAfter}"));
         assert!(output.contains("class e1 myStyle"));
-        assert!(output.contains("linkStyle e1 stroke: #ff0000"));
+        assert!(output.contains("linkStyle 1 stroke: #ff0000"));
 
         Ok(())
     }

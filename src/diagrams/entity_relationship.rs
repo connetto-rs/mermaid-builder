@@ -8,7 +8,10 @@ use core::fmt::Display;
 use entity_relationship_edge::EREdge;
 pub use entity_relationship_edge::EREdgeBuilder;
 use entity_relationship_node::ERNode;
-pub use entity_relationship_node::{ERNodeBuilder, attribute::EntityRelationshipAttribute};
+pub use entity_relationship_node::{
+    ERNodeBuilder,
+    attribute::{EntityRelationshipAttribute, EntityRelationshipKey},
+};
 
 use crate::{
     shared::{

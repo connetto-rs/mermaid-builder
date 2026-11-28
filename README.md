@@ -1,9 +1,9 @@
 # Mermaid Builder
 
-[![CI](https://github.com/earth-metabolome-initiative/mermaid-builder/workflows/Rust%20CI/badge.svg)](https://github.com/earth-metabolome-initiative/mermaid-builder/actions)
-[![Security Audit](https://github.com/earth-metabolome-initiative/mermaid-builder/workflows/Security%20Audit/badge.svg)](https://github.com/earth-metabolome-initiative/mermaid-builder/actions)
+[![CI](https://github.com/connetto-rs/mermaid-builder/workflows/Rust%20CI/badge.svg)](https://github.com/connetto-rs/mermaid-builder/actions)
+[![Security Audit](https://github.com/connetto-rs/mermaid-builder/workflows/Security%20Audit/badge.svg)](https://github.com/connetto-rs/mermaid-builder/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Codecov](https://codecov.io/gh/earth-metabolome-initiative/mermaid-builder/branch/main/graph/badge.svg)](https://codecov.io/gh/earth-metabolome-initiative/mermaid-builder)
+[![Codecov](https://codecov.io/gh/connetto-rs/mermaid-builder/branch/main/graph/badge.svg)](https://codecov.io/gh/connetto-rs/mermaid-builder)
 [![Crates.io](https://img.shields.io/crates/v/mermaid-builder.svg)](https://crates.io/crates/mermaid-builder)
 [![Docs.rs](https://docs.rs/mermaid-builder/badge.svg)](https://docs.rs/mermaid-builder)
 
@@ -48,7 +48,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Print the mermaid syntax
     println!("{}", flowchart);
 
-    let expected = r#"flowchart LR
+    let expected = r#"---
+config:
+  theme: default
+  look: classic
+  htmlLabels: true
+  markdownAutoWrap: true
+  flowchart:
+    defaultRenderer: "dagre"
+    curve: basis
+---
+flowchart LR
   v0@{shape: rect, label: "Start"}
   v1@{shape: rect, label: "End"}
   v0 ---> v1
@@ -61,6 +71,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 Output:
 
 ```mermaid
+---
+config:
+  theme: default
+  look: classic
+  htmlLabels: true
+  markdownAutoWrap: true
+  flowchart:
+    defaultRenderer: "dagre"
+    curve: basis
+---
 flowchart LR
   v0@{shape: rect, label: "Start"}
   v1@{shape: rect, label: "End"}
@@ -102,7 +122,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let expected = r#"---
 config:
   class:
-    hideEmptyMembersBox: "false"
+    hideEmptyMembersBox: false
 ---
 classDiagram
   direction LR
@@ -123,7 +143,7 @@ Output:
 ---
 config:
   class:
-    hideEmptyMembersBox: "false"
+    hideEmptyMembersBox: false
 ---
 classDiagram
   direction LR
@@ -160,13 +180,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let er_diagram = ERDiagram::from(builder);
     println!("{}", er_diagram);
 
-    let expected = r#"---
-config:
-  layout: dagre
-  theme: default
-  look: classic
----
-erDiagram
+    let expected = r#"erDiagram
   direction LR
   v0["CUSTOMER"]
   v1["ORDER"]
@@ -180,12 +194,6 @@ erDiagram
 Output:
 
 ```mermaid
----
-config:
-  layout: dagre
-  theme: default
-  look: classic
----
 erDiagram
   direction LR
   v0["CUSTOMER"]

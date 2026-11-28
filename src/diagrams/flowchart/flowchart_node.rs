@@ -11,8 +11,8 @@ pub use shape::FlowchartNodeShape;
 
 use crate::{
     shared::{
-        ClickEvent, GenericNode, NODE_LETTER, StyleClass, generic_configuration::Direction,
-        style_class::StyleProperty,
+        ClickEvent, EscapedLabel, GenericNode, NODE_LETTER, StyleClass,
+        generic_configuration::Direction, style_class::StyleProperty,
     },
     traits::Node,
 };
@@ -102,18 +102,15 @@ impl crate::traits::TabbedDisplay for FlowchartNode {
                 "{indent}{NODE_LETTER}{}@{{shape: {}, label: \"{}\"}}",
                 self.id(),
                 self.shape,
-                self.label()
+                EscapedLabel(self.label())
             )?;
 
             if let Some(click_event) = &self.click_event {
                 writeln!(f, "{indent}click {NODE_LETTER}{} {click_event}", self.id())?;
             }
-
-            for class in self.classes() {
-                writeln!(f, "{indent}class {NODE_LETTER}{} {}", self.id(), class.name())?;
-            }
         } else {
-            writeln!(f, "{indent}subgraph {NODE_LETTER}{} [\"`{}`\"]", self.id(), self.label())?;
+            let label = EscapedLabel(self.label());
+            writeln!(f, "{indent}subgraph {NODE_LETTER}{} [\"`{label}`\"]", self.id())?;
             if let Some(direction) = &self.direction {
                 writeln!(f, "{indent}    direction {direction}")?;
             }
@@ -123,17 +120,11 @@ impl crate::traits::TabbedDisplay for FlowchartNode {
             }
             writeln!(f, "{indent}end")?;
         }
-        if self.has_styles() {
-            write!(f, "{indent}style {NODE_LETTER}{} ", self.id())?;
-            for (style_number, style) in self.styles().enumerate() {
-                if style_number > 0 {
-                    write!(f, ", ")?;
-                }
-                write!(f, "{style} ")?;
-            }
-            writeln!(f)?;
+
+        for class in self.classes() {
+            writeln!(f, "{indent}class {NODE_LETTER}{} {}", self.id(), class.name())?;
         }
-        Ok(())
+        crate::shared::generic_node::fmt_node_style(self, f, &indent)
     }
 }
 
@@ -179,7 +170,7 @@ mod tests {
             .style_class(style_class)?
             .style_property(StyleProperty::Stroke(Color::from((0, 0, 255))))?
             .click_event(ClickEvent::Navigation(
-                Navigation::new("https://example.com").anchor(true).tooltip("Open link"),
+                Navigation::new("https://example.com").tooltip("Open link"),
             ))
             .build()?;
 

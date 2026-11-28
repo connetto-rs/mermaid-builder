@@ -10,6 +10,7 @@ use crate::{
 
 #[derive(Default, Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+/// Builder for creating class diagram configurations.
 pub struct ClassDiagramConfigurationBuilder {
     /// Generic configuration options which apply to all Mermaid diagrams.
     generic: GenericConfigurationBuilder,
@@ -19,18 +20,21 @@ pub struct ClassDiagramConfigurationBuilder {
 
 impl ClassDiagramConfigurationBuilder {
     /// Sets whether to hide empty members in the class diagram.
+    #[must_use]
     pub fn hide_empty_members_box(mut self, hide: bool) -> Self {
         self.hide_empty_members_box = hide;
         self
     }
 
     /// Sets the theme to use for the diagram.
+    #[must_use]
     pub fn theme(mut self, theme: crate::shared::generic_configuration::Theme) -> Self {
         self.generic = self.generic.theme(theme);
         self
     }
 
     /// Sets the look to use for the diagram.
+    #[must_use]
     pub fn look(mut self, look: crate::shared::generic_configuration::Look) -> Self {
         self.generic = self.generic.look(look);
         self

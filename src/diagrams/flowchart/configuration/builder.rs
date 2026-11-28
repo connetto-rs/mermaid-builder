@@ -10,7 +10,7 @@ use crate::{
     traits::ConfigurationBuilder,
 };
 
-#[derive(Default, Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 /// Builder for creating flowchart configurations with various properties.
 pub struct FlowchartConfigurationBuilder {
@@ -22,6 +22,17 @@ pub struct FlowchartConfigurationBuilder {
     markdown_auto_wrap: bool,
     /// The curve style used for edges in the flowchart.
     curve_style: CurveStyle,
+}
+
+impl Default for FlowchartConfigurationBuilder {
+    fn default() -> Self {
+        Self {
+            generic: GenericConfigurationBuilder::default(),
+            html_labels: true,
+            markdown_auto_wrap: true,
+            curve_style: CurveStyle::default(),
+        }
+    }
 }
 
 impl FlowchartConfigurationBuilder {

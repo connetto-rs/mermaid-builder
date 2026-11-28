@@ -10,7 +10,7 @@ use attribute::EntityRelationshipAttribute;
 pub use builder::ERNodeBuilder;
 
 use crate::{
-    shared::{GenericNode, NODE_LETTER, StyleClass, StyleProperty},
+    shared::{EscapedLabel, GenericNode, LineStyle, NODE_LETTER, StyleClass, StyleProperty},
     traits::Node,
 };
 
@@ -21,22 +21,26 @@ use crate::{
 /// # Examples
 ///
 /// ```
-/// extern crate alloc;
-/// use alloc::boxed::Box;
-///
 /// use mermaid_builder::{
-///     diagrams::entity_relationship::ERNodeBuilder,
+///     NodeError,
+///     diagrams::entity_relationship::{
+///         ERNodeBuilder, EntityRelationshipAttribute, EntityRelationshipKey,
+///     },
 ///     traits::{Node, NodeBuilder},
 /// };
 ///
-/// fn main() -> Result<(), Box<dyn core::error::Error>> {
+/// fn main() -> Result<(), NodeError> {
 ///     let node = ERNodeBuilder::default()
 ///         .label("USER")?
 ///         .id(1)
-///         .attribute("string", "username")
+///         .attribute(
+///             EntityRelationshipAttribute::new("string", "username")?
+///                 .with_key(EntityRelationshipKey::UniqueKey),
+///         )
 ///         .build()?;
 ///
 ///     assert_eq!(node.label(), "USER");
+///     assert_eq!(node.to_string(), "v1[\"USER\"] {\n    string username UK\n}\n");
 ///     Ok(())
 /// }
 /// ```
@@ -75,6 +79,10 @@ impl Node for ERNode {
                 | crate::shared::ArrowShape::ZeroOrMore
         )
     }
+
+    fn is_compatible_line_style(style: LineStyle) -> bool {
+        matches!(style, LineStyle::Solid | LineStyle::Dashed)
+    }
 }
 
 impl Display for ERNode {
@@ -87,7 +95,7 @@ impl Display for ERNode {
 impl crate::traits::TabbedDisplay for ERNode {
     fn fmt_tabbed(&self, f: &mut core::fmt::Formatter<'_>, tab_count: usize) -> core::fmt::Result {
         let indent = " ".repeat(tab_count * 2);
-        write!(f, "{indent}{NODE_LETTER}{}[\"{}\"]", self.id(), self.label())?;
+        write!(f, "{indent}{NODE_LETTER}{}[\"{}\"]", self.id(), EscapedLabel(self.label()))?;
 
         if self.attributes.is_empty() {
             writeln!(f)?;
@@ -103,7 +111,6 @@ impl crate::traits::TabbedDisplay for ERNode {
         for class in self.classes() {
             writeln!(f, "{indent}class {NODE_LETTER}{} {}", self.id(), class.name())?;
         }
-
-        Ok(())
+        crate::shared::generic_node::fmt_node_style(self, f, &indent)
     }
 }

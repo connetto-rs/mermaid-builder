@@ -30,6 +30,18 @@ pub enum NodeError {
     /// The subnodes are missing (required for subgraph with direction).
     #[error("Subnodes are missing.")]
     MissingSubnodes,
+    /// The provided entity-relationship attribute type is not one Mermaid
+    /// attribute word.
+    #[error("Attribute type `{0}` is not one Mermaid entity relationship attribute word.")]
+    InvalidAttributeType(String),
+    /// The provided entity-relationship attribute name is not one Mermaid
+    /// attribute word.
+    #[error("Attribute name `{0}` is not one Mermaid entity relationship attribute word.")]
+    InvalidAttributeName(String),
+    /// The provided entity-relationship attribute comment cannot be read back
+    /// as one Mermaid comment.
+    #[error("Attribute comment `{0}` is not one Mermaid entity relationship comment.")]
+    InvalidAttributeComment(String),
     /// A nested state diagram contains root-only configuration.
     #[error("Nested state diagrams cannot set title, renderer, theme, or look.")]
     NestedStateConfiguration,

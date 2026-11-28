@@ -10,7 +10,7 @@ use class_edge::ClassEdge;
 pub use class_edge::ClassEdgeBuilder;
 use class_node::ClassNode;
 pub use class_node::ClassNodeBuilder;
-pub use configuration::ClassDiagramConfiguration;
+pub use configuration::{ClassDiagramConfiguration, ClassDiagramConfigurationBuilder};
 
 use crate::{
     shared::generic_diagram::{GenericDiagram, GenericDiagramBuilder},

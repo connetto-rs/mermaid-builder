@@ -6,7 +6,10 @@ use core::fmt::Display;
 
 use crate::{
     diagrams::entity_relationship::entity_relationship_node::ERNode,
-    shared::{ArrowShape, GenericEdge, LineStyle, NODE_LETTER, generic_edge::GenericEdgeBuilder},
+    shared::{
+        ArrowShape, EscapedLabel, GenericEdge, LineStyle, NODE_LETTER,
+        generic_edge::GenericEdgeBuilder,
+    },
     traits::{edge::Edge, edge_builder::EdgeBuilder, node::Node},
 };
 /// Type alias for an entity-relationship edge builder.
@@ -15,7 +18,8 @@ pub type EREdgeBuilder = GenericEdgeBuilder<ERNode>;
 pub type EREdge = GenericEdge<ERNode>;
 
 impl EREdgeBuilder {
-    /// Creates a new entity-relationship edge builder.
+    /// Creates a new entity-relationship edge builder with a zero-or-one
+    /// relationship.
     ///
     /// # Arguments
     ///
@@ -86,7 +90,7 @@ impl EREdgeBuilder {
             .line_style(LineStyle::Solid)
     }
 
-    /// Creates a new entity-relationship edge builder with a zero-or-one
+    /// Creates a new entity-relationship edge builder with a zero-or-more
     /// relationship.
     ///
     /// # Arguments
@@ -174,7 +178,7 @@ impl crate::traits::TabbedDisplay for EREdge {
             "{indent}{NODE_LETTER}{} {left_arrow}{segment}{right_arrow} {NODE_LETTER}{} : \"{label}\"",
             self.source().id(),
             self.destination().id(),
-            label = self.label().unwrap_or(""),
+            label = EscapedLabel(self.label().unwrap_or("")),
             left_arrow = self.left_arrow_shape().as_ref().map_or_else(|| "", |shape| shape.left()),
             segment = match self.line_style() {
                 LineStyle::Solid => "--",

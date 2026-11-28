@@ -6,7 +6,7 @@ use core::{fmt, fmt::Display, iter};
 
 use crate::{
     diagrams::class_diagram::{class_edge::multiplicity::Multiplicity, class_node::ClassNode},
-    shared::{ArrowShape, GenericEdge, LineStyle, NODE_LETTER},
+    shared::{ArrowShape, EscapedLabel, GenericEdge, LineStyle, NODE_LETTER},
     traits::{Edge, node::Node},
 };
 
@@ -95,9 +95,9 @@ impl crate::traits::TabbedDisplay for ClassEdge {
             "{indent}{NODE_LETTER}{} {left_multiplicity}{left_arrow}{segment}{right_arrow}{right_multiplicity} {NODE_LETTER}{}{}",
             self.source().id(),
             self.destination().id(),
-            self.label().map_or_else(String::new, |label| format!(" : \"`{label}`\"")),
+            self.label().map_or_else(String::new, |label| format!(" : {}", EscapedLabel(label))),
             left_multiplicity =
-                self.left_multiplicity.as_ref().map_or_else(String::new, |lm| format!("{lm} ")),
+                self.left_multiplicity.as_ref().map_or_else(String::new, |lm| format!("\"{lm}\" ")),
             left_arrow = self.left_arrow_shape().as_ref().map_or_else(|| "", |shape| shape.left()),
             segment = match self.line_style() {
                 LineStyle::Solid => "--",
@@ -106,8 +106,10 @@ impl crate::traits::TabbedDisplay for ClassEdge {
             },
             right_arrow =
                 self.right_arrow_shape().as_ref().map_or_else(|| "", |shape| shape.right()),
-            right_multiplicity =
-                self.right_multiplicity.as_ref().map_or_else(String::new, |rm| format!(" {rm}")),
+            right_multiplicity = self
+                .right_multiplicity
+                .as_ref()
+                .map_or_else(String::new, |rm| format!(" \"{rm}\"")),
         )
     }
 }
