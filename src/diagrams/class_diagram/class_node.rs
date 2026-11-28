@@ -13,7 +13,7 @@ pub use class_attribute::ClassAttribute;
 pub use class_method::{Argument, ClassMethod};
 
 use crate::{
-    shared::{ClickEvent, GenericNode, NODE_LETTER, StyleClass, StyleProperty},
+    shared::{ClickEvent, GenericNode, LineStyle, NODE_LETTER, StyleClass, StyleProperty},
     traits::Node,
 };
 
@@ -81,6 +81,10 @@ impl Node for ClassNode {
                 | crate::shared::ArrowShape::Circle
                 | crate::shared::ArrowShape::Normal
         )
+    }
+
+    fn is_compatible_line_style(style: LineStyle) -> bool {
+        matches!(style, LineStyle::Solid | LineStyle::Dashed)
     }
 }
 

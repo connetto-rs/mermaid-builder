@@ -141,14 +141,23 @@ where
     }
 
     fn node(&mut self, mut node: Self::NodeBuilder) -> Result<Rc<Self::Node>, Self::Error> {
-        let number_of_nodes = self.generic_diagram.nodes.len();
         {
             use crate::traits::node_builder::NodeBuilder;
             if node.get_id().is_none() {
-                node = node.id(number_of_nodes as u64);
+                let next_id = self
+                    .generic_diagram
+                    .nodes
+                    .iter()
+                    .map(|existing| existing.id().saturating_add(1))
+                    .max();
+                node = node.id(next_id.unwrap_or(0));
             }
         }
         let node = node.build().map_err(crate::errors::Error::from)?;
+
+        if self.generic_diagram.nodes.iter().any(|existing| existing.id() == node.id()) {
+            return Err(crate::errors::NodeError::DuplicateNode(node.label().to_owned()).into());
+        }
 
         for class in node.classes() {
             if !self.generic_diagram.style_classes.iter().any(|sc| sc.name() == class.name()) {
