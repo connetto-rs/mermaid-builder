@@ -48,7 +48,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Print the mermaid syntax
     println!("{}", flowchart);
 
-    let expected = r#"flowchart LR
+    let expected = r#"---
+config:
+  theme: default
+  look: classic
+  htmlLabels: true
+  markdownAutoWrap: true
+  flowchart:
+    defaultRenderer: "dagre"
+    curve: basis
+---
+flowchart LR
   v0@{shape: rect, label: "Start"}
   v1@{shape: rect, label: "End"}
   v0 ---> v1
@@ -61,6 +71,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 Output:
 
 ```mermaid
+---
+config:
+  theme: default
+  look: classic
+  htmlLabels: true
+  markdownAutoWrap: true
+  flowchart:
+    defaultRenderer: "dagre"
+    curve: basis
+---
 flowchart LR
   v0@{shape: rect, label: "Start"}
   v1@{shape: rect, label: "End"}
