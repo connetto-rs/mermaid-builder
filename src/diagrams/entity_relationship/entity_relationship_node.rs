@@ -10,7 +10,7 @@ use attribute::EntityRelationshipAttribute;
 pub use builder::ERNodeBuilder;
 
 use crate::{
-    shared::{GenericNode, NODE_LETTER, StyleClass, StyleProperty},
+    shared::{GenericNode, LineStyle, NODE_LETTER, StyleClass, StyleProperty},
     traits::Node,
 };
 
@@ -78,6 +78,10 @@ impl Node for ERNode {
                 | crate::shared::ArrowShape::ZeroOrOne
                 | crate::shared::ArrowShape::ZeroOrMore
         )
+    }
+
+    fn is_compatible_line_style(style: LineStyle) -> bool {
+        matches!(style, LineStyle::Solid | LineStyle::Dashed)
     }
 }
 

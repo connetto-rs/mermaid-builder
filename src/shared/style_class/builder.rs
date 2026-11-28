@@ -79,7 +79,7 @@ impl StyleClassBuilder {
     /// * Returns `StyleClassError::DuplicateProperty` if the property is
     ///   already present.
     pub fn property(mut self, property: StyleProperty) -> Result<Self, StyleClassError> {
-        if self.properties.contains(&property) {
+        if self.properties.iter().any(|existing| existing.is_same_type(property)) {
             return Err(StyleClassError::DuplicateProperty(property));
         }
 

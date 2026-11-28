@@ -1,7 +1,7 @@
 //! Submodule defining the node trait used in Mermaid diagrams.
 
 use crate::{
-    shared::{ArrowShape, StyleClass, StyleProperty},
+    shared::{ArrowShape, LineStyle, StyleClass, StyleProperty},
     traits::NodeBuilder,
 };
 
@@ -29,4 +29,11 @@ pub trait Node: PartialOrd + Ord + Eq + PartialEq {
 
     /// Returns whether the provided arrow shape is compatible with the node.
     fn is_compatible_arrow_shape(shape: ArrowShape) -> bool;
+
+    /// Returns whether the provided line style is compatible with the node.
+    /// Every line style is compatible unless the node type says otherwise.
+    #[must_use]
+    fn is_compatible_line_style(_style: LineStyle) -> bool {
+        true
+    }
 }
