@@ -16,6 +16,13 @@ pub struct Argument {
     arg_type: String,
 }
 
+impl Argument {
+    /// Creates a new method argument.
+    pub fn new(arg_type: impl Into<String>, name: impl Into<String>) -> Self {
+        Self { name: name.into(), arg_type: arg_type.into() }
+    }
+}
+
 impl Display for Argument {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{}: {}", self.name, self.arg_type)

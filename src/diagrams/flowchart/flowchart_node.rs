@@ -179,7 +179,7 @@ mod tests {
             .style_class(style_class)?
             .style_property(StyleProperty::Stroke(Color::from((0, 0, 255))))?
             .click_event(ClickEvent::Navigation(
-                Navigation::new("https://example.com").anchor(true).tooltip("Open link"),
+                Navigation::new("https://example.com").tooltip("Open link"),
             ))
             .build()?;
 
