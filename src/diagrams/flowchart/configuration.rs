@@ -16,7 +16,7 @@ use crate::{
     traits::Configuration,
 };
 
-#[derive(Default, Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 /// Represents the configuration for a flowchart diagram in Mermaid syntax.
 pub struct FlowchartConfiguration {
@@ -30,17 +30,28 @@ pub struct FlowchartConfiguration {
     curve_style: CurveStyle,
 }
 
+impl Default for FlowchartConfiguration {
+    fn default() -> Self {
+        Self {
+            generic: GenericConfiguration::default(),
+            markdown_auto_wrap: true,
+            html_labels: true,
+            curve_style: CurveStyle::default(),
+        }
+    }
+}
+
 impl Display for FlowchartConfiguration {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        if self.generic.title().is_none() && self.renderer() == Renderer::default() {
-            return Ok(());
-        }
         writeln!(f, "---")?;
         writeln!(f, "config:")?;
         writeln!(f, "  theme: {}", self.theme())?;
         writeln!(f, "  look: {}", self.look())?;
+        writeln!(f, "  htmlLabels: {}", self.html_labels)?;
+        writeln!(f, "  markdownAutoWrap: {}", self.markdown_auto_wrap)?;
         writeln!(f, "  flowchart:")?;
         writeln!(f, "    defaultRenderer: \"{}\"", self.renderer())?;
+        writeln!(f, "    curve: {}", self.curve_style)?;
         if let Some(title) = &self.generic.title() {
             writeln!(f, "title: {}", crate::shared::YamlString(title))?;
         }
@@ -84,7 +95,10 @@ mod tests {
     #[test]
     fn test_flowchart_configuration_display_default() {
         let config = FlowchartConfiguration::default();
-        assert_eq!(format!("{config}"), "");
+        assert_eq!(
+            format!("{config}"),
+            "---\nconfig:\n  theme: default\n  look: classic\n  htmlLabels: true\n  markdownAutoWrap: true\n  flowchart:\n    defaultRenderer: \"dagre\"\n    curve: basis\n---\n"
+        );
     }
 
     #[test]

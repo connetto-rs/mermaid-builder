@@ -311,3 +311,17 @@ fn labels_escape_every_reserved_character() -> Result<(), Error> {
     );
     Ok(())
 }
+
+#[test]
+fn flowchart_configuration_emits_curve_and_label_options() -> Result<(), Error> {
+    let builder = FlowchartBuilder::default().configuration(
+        FlowchartConfigurationBuilder::default()
+            .curve_style(CurveStyle::Linear)
+            .html_labels(false)
+            .markdown_auto_wrap(true),
+    )?;
+    let output = Flowchart::from(builder).to_string();
+    assert!(output.contains("\n  htmlLabels: false\n  markdownAutoWrap: true\n"));
+    assert!(output.contains("\n    curve: linear\n"));
+    Ok(())
+}
