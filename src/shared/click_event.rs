@@ -8,11 +8,9 @@ pub use navigation::Navigation;
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+/// Action triggered by a click on a node.
 pub enum ClickEvent {
-    /// Represents a click event that triggers a navigation event,
-    /// which can be a external link with or without opening in a new tab,
-    /// and that can either be triggered via a real anchor link or a JavaScript
-    /// function.
+    /// Navigates to a link, optionally in a new tab.
     Navigation(Navigation),
 }
 
