@@ -49,9 +49,16 @@ impl Display for StyleClass {
     }
 }
 
-impl crate::traits::TabbedDisplay for StyleClass {
-    fn fmt_tabbed(&self, f: &mut core::fmt::Formatter<'_>, tab_count: usize) -> core::fmt::Result {
-        write!(f, "{:indent$}classDef {} ", "", self.name, indent = tab_count * 2)?;
+impl StyleClass {
+    /// Writes the `classDef` line of this class under `name`, indented by
+    /// `indent` spaces.
+    pub(crate) fn fmt_definition(
+        &self,
+        f: &mut core::fmt::Formatter<'_>,
+        indent: usize,
+        name: impl Display,
+    ) -> core::fmt::Result {
+        write!(f, "{:indent$}classDef {name} ", "")?;
         for (property_number, property) in self.properties.iter().enumerate() {
             if property_number > 0 {
                 write!(f, ",")?;
@@ -59,6 +66,12 @@ impl crate::traits::TabbedDisplay for StyleClass {
             write!(f, "{property}")?;
         }
         writeln!(f)
+    }
+}
+
+impl crate::traits::TabbedDisplay for StyleClass {
+    fn fmt_tabbed(&self, f: &mut core::fmt::Formatter<'_>, tab_count: usize) -> core::fmt::Result {
+        self.fmt_definition(f, tab_count * 2, &self.name)
     }
 }
 

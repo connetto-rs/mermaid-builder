@@ -307,6 +307,14 @@ fn labels_escape_every_reserved_character() -> Result<(), Error> {
 }
 
 #[test]
+fn labels_escape_html_markup_characters() -> Result<(), Error> {
+    let mut builder = FlowchartBuilder::default();
+    builder.node(FlowchartNodeBuilder::default().label("x<y> &lt;")?)?;
+    assert!(Flowchart::from(builder).to_string().contains("label: \"x#60;y#62; #38;lt#59;\""));
+    Ok(())
+}
+
+#[test]
 fn flowchart_configuration_emits_curve_and_label_options() -> Result<(), Error> {
     let builder = FlowchartBuilder::default().configuration(
         FlowchartConfigurationBuilder::default()

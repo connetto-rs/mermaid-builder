@@ -42,4 +42,10 @@ pub enum NodeError {
     /// as one Mermaid comment.
     #[error("Attribute comment `{0}` is not one Mermaid entity relationship comment.")]
     InvalidAttributeComment(String),
+    /// A nested state diagram contains root-only configuration.
+    #[error("Nested state diagrams cannot set title, renderer, theme, or look.")]
+    NestedStateConfiguration,
+    /// A special state has incompatible nesting or styling.
+    #[error("Special state kind is incompatible with nesting or styling.")]
+    InvalidStateKind,
 }

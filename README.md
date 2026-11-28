@@ -201,6 +201,51 @@ erDiagram
   v0 }|--|{ v1 : ""
 ```
 
+### State Diagram
+
+State diagrams describe the states of a system and the transitions between them. A state can hold a nested state diagram, and [`StateKind`](https://docs.rs/mermaid-builder/latest/mermaid_builder/diagrams/state_diagram/enum.StateKind.html) marks start, end, choice, fork and join states.
+
+For more details on the Rust implementation, check the documentation for [`StateDiagramBuilder`](https://docs.rs/mermaid-builder/latest/mermaid_builder/diagrams/state_diagram/struct.StateDiagramBuilder.html), [`StateNodeBuilder`](https://docs.rs/mermaid-builder/latest/mermaid_builder/diagrams/state_diagram/struct.StateNodeBuilder.html), [`StateEdgeBuilder`](https://docs.rs/mermaid-builder/latest/mermaid_builder/diagrams/state_diagram/struct.StateEdgeBuilder.html), and [`StateDiagram`](https://docs.rs/mermaid-builder/latest/mermaid_builder/diagrams/state_diagram/struct.StateDiagram.html).
+
+For more information about the Mermaid syntax, please refer to the [Mermaid State Diagram documentation](https://mermaid.js.org/syntax/stateDiagram.html).
+
+```rust
+use mermaid_builder::prelude::*;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let mut builder = StateDiagramBuilder::default();
+
+    let start = builder.node(StateNodeBuilder::default().kind(StateKind::Start))?;
+    let ready = builder.node(StateNodeBuilder::default().label("Ready to run")?)?;
+    let end = builder.node(StateNodeBuilder::default().kind(StateKind::End))?;
+
+    builder.edge(StateEdgeBuilder::default().source(start)?.destination(ready.clone())?)?;
+    builder.edge(StateEdgeBuilder::default().source(ready)?.destination(end)?.label("Done")?)?;
+
+    let state_diagram = StateDiagram::from(builder);
+    println!("{}", state_diagram);
+
+    let expected = r#"stateDiagram-v2
+    direction LR
+    state "Ready to run" as S1
+    [*] --> S1
+    S1 --> [*] : Done
+"#;
+    assert_eq!(state_diagram.to_string(), expected);
+    Ok(())
+}
+```
+
+Output:
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    state "Ready to run" as S1
+    [*] --> S1
+    S1 --> [*] : Done
+```
+
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
