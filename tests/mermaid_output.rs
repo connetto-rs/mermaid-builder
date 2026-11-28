@@ -268,13 +268,7 @@ fn er_diagram_output() -> Result<(), Error> {
             .attribute(EntityRelationshipAttribute::new("string", "username")?)
             .style_property(StyleProperty::Fill(Color::from((255, 0, 0))))?,
     )?;
-    let expected = r#"---
-config:
-  layout: dagre
-  theme: default
-  look: classic
----
-erDiagram
+    let expected = r#"erDiagram
   direction LR
   v0["CUSTOMER"] {
       string username

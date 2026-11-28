@@ -180,13 +180,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let er_diagram = ERDiagram::from(builder);
     println!("{}", er_diagram);
 
-    let expected = r#"---
-config:
-  layout: dagre
-  theme: default
-  look: classic
----
-erDiagram
+    let expected = r#"erDiagram
   direction LR
   v0["CUSTOMER"]
   v1["ORDER"]
@@ -200,12 +194,6 @@ erDiagram
 Output:
 
 ```mermaid
----
-config:
-  layout: dagre
-  theme: default
-  look: classic
----
 erDiagram
   direction LR
   v0["CUSTOMER"]
