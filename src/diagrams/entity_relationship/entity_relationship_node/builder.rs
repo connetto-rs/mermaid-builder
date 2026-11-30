@@ -126,7 +126,7 @@ mod tests {
             .attribute(
                 EntityRelationshipAttribute::new("int", "age")?
                     .with_key(EntityRelationshipKey::UniqueKey)
-                    .with_comment("in years")?,
+                    .with_comment("in years"),
             )
             .style_class(style)?
             .style_property(StyleProperty::Fill(Color::from((255, 0, 0))))?
