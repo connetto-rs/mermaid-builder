@@ -38,10 +38,6 @@ pub enum NodeError {
     /// attribute word.
     #[error("Attribute name `{0}` is not one Mermaid entity relationship attribute word.")]
     InvalidAttributeName(String),
-    /// The provided entity-relationship attribute comment cannot be read back
-    /// as one Mermaid comment.
-    #[error("Attribute comment `{0}` is not one Mermaid entity relationship comment.")]
-    InvalidAttributeComment(String),
     /// A nested state diagram contains root-only configuration.
     #[error("Nested state diagrams cannot set title, renderer, theme, or look.")]
     NestedStateConfiguration,

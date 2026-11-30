@@ -4,7 +4,7 @@ pub mod generic_configuration;
 pub use generic_configuration::{Direction, Renderer};
 pub(crate) mod escaped_label;
 pub(crate) mod generic_diagram;
-pub(crate) use escaped_label::EscapedLabel;
+pub(crate) use escaped_label::{EscapedAttributeComment, EscapedLabel};
 pub(crate) mod yaml_string;
 pub(crate) use yaml_string::YamlString;
 pub mod style_class;

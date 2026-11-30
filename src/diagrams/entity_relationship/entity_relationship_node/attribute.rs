@@ -4,7 +4,7 @@
 use alloc::{collections::BTreeSet, string::String};
 use core::fmt::Display;
 
-use crate::errors::NodeError;
+use crate::{errors::NodeError, shared::EscapedAttributeComment};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -44,7 +44,7 @@ impl Display for EntityRelationshipKey {
 /// let attribute = EntityRelationshipAttribute::new("uuid", "organization_id")?
 ///     .with_key(EntityRelationshipKey::ForeignKey)
 ///     .with_key(EntityRelationshipKey::PrimaryKey)
-///     .with_comment("tenant")?;
+///     .with_comment("tenant");
 /// assert_eq!(attribute.to_string(), r#"uuid organization_id PK, FK "tenant""#);
 /// # Ok(())
 /// # }
@@ -81,12 +81,6 @@ fn is_ecmascript_whitespace(character: char) -> bool {
     ) || ('\u{2000}'..='\u{200a}').contains(&character)
 }
 
-/// Returns whether `character` is an ECMAScript line terminator, which the
-/// `.` of a Mermaid lexer rule does not match.
-fn is_ecmascript_line_terminator(character: char) -> bool {
-    matches!(character, '\n' | '\r' | '\u{2028}' | '\u{2029}')
-}
-
 /// Returns whether the Mermaid entity relationship lexer reads `word` as one
 /// attribute word, which its whitespace rule `\s+` and its key rule
 /// `\b(PK|FK|UK)\b` would otherwise take first.
@@ -118,23 +112,6 @@ fn is_attribute_word(word: &str) -> bool {
                 .is_some_and(|character| character.is_ascii_alphanumeric() || character == '_')
     });
     !is_key_word
-}
-
-/// Returns whether the Mermaid entity relationship lexer reads `comment`
-/// between double quotes as one comment, which its tilde rule
-/// `([^\s]*)[~].*[~]([^\s]*)` would otherwise take first.
-fn is_attribute_comment(comment: &str) -> bool {
-    if comment.contains('"') {
-        return false;
-    }
-    let first_run_end = comment.find(is_ecmascript_whitespace).unwrap_or(comment.len());
-    let Some(first_tilde) = comment[..first_run_end].find('~') else {
-        return true;
-    };
-    !comment[first_tilde + 1..]
-        .chars()
-        .take_while(|&character| !is_ecmascript_line_terminator(character))
-        .any(|character| character == '~')
 }
 
 impl EntityRelationshipAttribute {
@@ -186,14 +163,9 @@ impl EntityRelationshipAttribute {
         self
     }
 
-    /// Sets the comment of the attribute.
-    ///
-    /// # Errors
-    ///
-    /// * [`NodeError::InvalidAttributeComment`] if the Mermaid lexer would not
-    ///   read `comment` between double quotes as one comment, because it holds
-    ///   a double quote, or a tilde in its first whitespace-free run followed
-    ///   by another tilde on the same line.
+    /// Sets the comment of the attribute. The comment is written with every
+    /// character that Mermaid reserves in it as an entity code, so any text
+    /// renders as written.
     ///
     /// # Examples
     ///
@@ -201,24 +173,16 @@ impl EntityRelationshipAttribute {
     /// use mermaid_builder::{NodeError, diagrams::entity_relationship::EntityRelationshipAttribute};
     ///
     /// # fn main() -> Result<(), NodeError> {
-    /// assert_eq!(
-    ///     EntityRelationshipAttribute::new("int", "age")?.with_comment(r#"say "hi""#),
-    ///     Err(NodeError::InvalidAttributeComment(r#"say "hi""#.to_owned()))
-    /// );
-    ///
-    /// let attribute = EntityRelationshipAttribute::new("int", "age")?.with_comment("in years")?;
-    /// assert_eq!(attribute.comment(), Some("in years"));
-    /// assert_eq!(attribute.to_string(), r#"int age "in years""#);
+    /// let attribute = EntityRelationshipAttribute::new("int", "age")?.with_comment(r#"in "years""#);
+    /// assert_eq!(attribute.comment(), Some(r#"in "years""#));
+    /// assert_eq!(attribute.to_string(), r#"int age "in #quot;years#quot;""#);
     /// # Ok(())
     /// # }
     /// ```
-    pub fn with_comment(mut self, comment: impl Into<String>) -> Result<Self, NodeError> {
-        let comment = comment.into();
-        if !is_attribute_comment(&comment) {
-            return Err(NodeError::InvalidAttributeComment(comment));
-        }
-        self.comment = Some(comment);
-        Ok(self)
+    #[must_use]
+    pub fn with_comment(mut self, comment: impl Into<String>) -> Self {
+        self.comment = Some(comment.into());
+        self
     }
 
     /// Returns the name of the attribute.
@@ -280,7 +244,7 @@ impl Display for EntityRelationshipAttribute {
             write!(f, "{key}")?;
         }
         if let Some(comment) = &self.comment {
-            write!(f, " \"{comment}\"")?;
+            write!(f, " \"{}\"", EscapedAttributeComment(comment))?;
         }
         Ok(())
     }
@@ -299,8 +263,8 @@ mod tests {
             .with_key(EntityRelationshipKey::ForeignKey)
             .with_key(EntityRelationshipKey::PrimaryKey)
             .with_key(EntityRelationshipKey::ForeignKey)
-            .with_comment("tenant ~scope~")?;
-        assert_eq!(attribute.to_string(), r#"uuid organization_id PK, FK, UK "tenant ~scope~""#);
+            .with_comment("tenant scope");
+        assert_eq!(attribute.to_string(), r#"uuid organization_id PK, FK, UK "tenant scope""#);
         assert_eq!(
             attribute.keys().collect::<alloc::vec::Vec<_>>(),
             [
@@ -309,7 +273,7 @@ mod tests {
                 EntityRelationshipKey::UniqueKey
             ]
         );
-        assert_eq!(attribute.comment(), Some("tenant ~scope~"));
+        assert_eq!(attribute.comment(), Some("tenant scope"));
         assert_eq!(
             EntityRelationshipAttribute::new("int", "id")?
                 .with_key(EntityRelationshipKey::UniqueKey)
@@ -317,7 +281,7 @@ mod tests {
             "int id UK"
         );
         assert_eq!(
-            EntityRelationshipAttribute::new("int", "id")?.with_comment("")?.to_string(),
+            EntityRelationshipAttribute::new("int", "id")?.with_comment("").to_string(),
             r#"int id """#
         );
         Ok(())
@@ -371,17 +335,24 @@ mod tests {
     }
 
     #[test]
-    fn test_attribute_comments_follow_mermaid_lexer() {
-        for comment in ["", "tenant", "a ~b~", "a~b", "a~b\n~", "a~b\u{2028}~", "multi\nline"] {
-            assert!(is_attribute_comment(comment), "{comment:?} should be accepted");
+    fn test_attribute_comment_writes_entity_codes() -> Result<(), NodeError> {
+        for (comment, written) in [
+            (r#"the "primary" address"#, "the #quot;primary#quot; address"),
+            ("~home~", "#126;home#126;"),
+            ("a~b~ and ~a b~", "a#126;b#126; and #126;a b#126;"),
+            ("<b>bold</b> & co", "#60;b#62;bold#60;/b#62; #38; co"),
+            ("#126; 50%% ; :", "#35;126#59; 50#37;#37; #59; #58;"),
+            ("multi\nline", "multi\nline"),
+        ] {
+            let attribute = EntityRelationshipAttribute::new("text", "note")?.with_comment(comment);
+            assert_eq!(attribute.comment(), Some(comment));
+            assert_eq!(attribute.to_string(), alloc::format!("text note \"{written}\""));
         }
-        for comment in ["\"", "say \"hi\"", "a~b~", "~a b~", "a~ ~", "a~b\u{a0}c~"] {
-            assert!(!is_attribute_comment(comment), "{comment:?} should be rejected");
-        }
+        Ok(())
     }
 
     #[test]
-    fn test_attribute_constructors_reject_unreadable_text() -> Result<(), NodeError> {
+    fn test_attribute_constructors_reject_unreadable_text() {
         assert_eq!(
             EntityRelationshipAttribute::new("int", "pk"),
             Err(NodeError::InvalidAttributeName("pk".to_string()))
@@ -390,10 +361,5 @@ mod tests {
             EntityRelationshipAttribute::new("timestamp with time zone", "created_at"),
             Err(NodeError::InvalidAttributeType("timestamp with time zone".to_string()))
         );
-        assert_eq!(
-            EntityRelationshipAttribute::new("int", "id")?.with_comment("a~b~"),
-            Err(NodeError::InvalidAttributeComment("a~b~".to_string()))
-        );
-        Ok(())
     }
 }
