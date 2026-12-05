@@ -23,10 +23,9 @@ impl From<(u8, u8, u8)> for Color {
 }
 
 impl From<Rgb> for Color {
-    #[allow(clippy::cast_possible_truncation)]
-    #[allow(clippy::cast_sign_loss)]
     fn from(rgb: Rgb) -> Self {
-        Color { red: rgb.red() as u8, green: rgb.green() as u8, blue: rgb.blue() as u8 }
+        let [red, green, blue] = rgb.to_u8();
+        Color { red, green, blue }
     }
 }
 
@@ -39,7 +38,7 @@ impl From<Hsl> for Color {
 
 impl From<Color> for Rgb {
     fn from(color: Color) -> Self {
-        Rgb::new(f64::from(color.red), f64::from(color.green), f64::from(color.blue), None)
+        Rgb::from([color.red, color.green, color.blue])
     }
 }
 
@@ -89,7 +88,7 @@ impl Color {
         let lightness = f64::from(lightness);
         for i in 0..n {
             let hue = f64::from(i) * 360.0 / f64::from(n);
-            let hsl = Hsl::new(hue, saturation, lightness, None);
+            let hsl = Hsl::new(hue, saturation, lightness);
             colors.push(hsl.into());
         }
         colors
@@ -98,19 +97,13 @@ impl Color {
     #[must_use]
     /// Returns the color darkened by the provided amount (0-100).
     pub fn darken(self, amount: u8) -> Color {
-        let hsl: Hsl = self.into();
-        let new_lightness = (hsl.lightness() - f64::from(amount)).max(0.0);
-        let new_hsl = Hsl::new(hsl.hue(), hsl.saturation(), new_lightness, None);
-        new_hsl.into()
+        Rgb::from(self).lighten(-f64::from(amount)).into()
     }
 
     #[must_use]
     /// Returns the color lightened by the provided amount (0-100).
     pub fn lighten(self, amount: u8) -> Color {
-        let hsl: Hsl = self.into();
-        let new_lightness = (hsl.lightness() + f64::from(amount)).min(100.0);
-        let new_hsl = Hsl::new(hsl.hue(), hsl.saturation(), new_lightness, None);
-        new_hsl.into()
+        Rgb::from(self).lighten(f64::from(amount)).into()
     }
 }
 
