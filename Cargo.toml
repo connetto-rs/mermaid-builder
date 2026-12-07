@@ -11,7 +11,7 @@ categories = ["visualization", "development-tools"]
 
 [dependencies]
 serde = { version = "1.0", features = ["derive", "rc"], optional = true }
-colorsys = "0.7.0"
+colorsys = { version = "1.2", default-features = false }
 thiserror = "2.0"
 
 [features]
